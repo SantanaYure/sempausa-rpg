@@ -34,7 +34,8 @@ htmlcov/
 # Supabase local
 /supabase/.temp/
 /supabase/.branches/
-
+/senha_supabase
+/senha_supabase.txt
 # Logs e arquivos locais
 *.log
 .DS_Store
