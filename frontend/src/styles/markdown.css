@@ -1,0 +1,114 @@
+/* Estilização específica de respostas RAG para leitura rápida em mesa */
+
+.rpg-prose {
+  color: var(--color-ink-primary);
+  max-width: 70ch;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.rpg-prose pre {
+  overflow-x: auto;
+}
+
+.rpg-prose h2,
+.rpg-prose h3,
+.rpg-prose h4 {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.rpg-prose > * + * {
+  margin-top: 0.75rem;
+}
+
+.rpg-prose strong {
+  color: var(--color-ink-primary);
+  font-weight: 600;
+}
+
+.rpg-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--color-ink-primary);
+  background-color: var(--color-surface-2);
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+
+.rpg-prose ul,
+.rpg-prose ol {
+  padding-left: 1.25rem;
+}
+
+.rpg-prose ul {
+  list-style-type: disc;
+}
+
+.rpg-prose ol {
+  list-style-type: decimal;
+}
+
+.rpg-prose li + li {
+  margin-top: 0.4rem;
+}
+
+.rpg-prose li::marker {
+  color: var(--color-ink-muted);
+}
+
+.rpg-prose blockquote {
+  border-left: 2px solid var(--color-border-strong);
+  background-color: var(--color-canvas);
+  padding: 0.65rem 0.9rem;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--color-ink-secondary);
+}
+
+.rpg-prose .rpg-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.rpg-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.rpg-prose thead {
+  background-color: var(--color-surface-2);
+}
+
+.rpg-prose th {
+  text-align: left;
+  padding: 10px 14px;
+  color: var(--color-ink-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.rpg-prose td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  color: var(--color-ink-primary);
+}
+
+.rpg-prose tbody tr:nth-child(even) {
+  background-color: var(--color-surface-1);
+}
+
+.rpg-prose tbody tr:hover {
+  background-color: var(--color-surface-2);
+}
+
+.rpg-prose tbody tr:last-child td {
+  border-bottom: none;
+}

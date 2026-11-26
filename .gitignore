@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Local cache / validation artifacts
+.rag_cache/
+*.sqlite3
+*.db
+
+# Node / Frontend
+node_modules/
+*.tsbuildinfo
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

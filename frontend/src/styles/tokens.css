@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  /* Superfícies (Preto / Obsidiana) */
+  --color-canvas: #08070B;
+  --color-surface-1: #110E17;
+  --color-surface-2: #191524;
+  --color-surface-3: #241E33;
+  --color-border-subtle: #302e35;
+  --color-border-strong: #514d56;
+
+  --color-glass-solid: #25232b;
+  --color-glass-tint: rgb(34 32 40 / 76%);
+  --color-glass-reflection: rgb(255 255 255 / 13%);
+  --color-glass-edge: rgb(255 255 255 / 9%);
+  --color-glass-sheen: rgb(255 255 255 / 5%);
+
+  /* Primária (Lilás) */
+  --color-lilac-50: #FAF5FF;
+  --color-lilac-200: #E9D5FF;
+  --color-lilac-300: #D8B4FE;
+  --color-lilac-400: #C084FC;
+  --color-lilac-500: #A855F7;
+  --color-lilac-600: #9333EA;
+  --color-lilac-700: #7E22CE;
+  --color-lilac-950: #240D3B;
+
+  /* Acento (Laranja) */
+  --color-orange-300: #FDBA74;
+  --color-orange-400: #FB923C;
+  --color-orange-500: #F97316;
+  --color-orange-600: #EA580C;
+  --color-orange-950: #2C1206;
+
+  /* Texto */
+  --color-ink-primary: #F7F4FC;
+  --color-ink-secondary: #B8AECB;
+  --color-ink-muted: #a09ba9;
+  --color-ink-on-accent: #08070B;
+
+  /* Semânticas */
+  --color-ready: #34D399;
+  --color-ready-bg: #0A241C;
+  --color-error: #F87171;
+  --color-error-bg: #2A1215;
+
+  /* Tipografia */
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Raios */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  /* Sombras e Glows */
+  --shadow-card: 0 8px 24px -8px rgba(0, 0, 0, 0.65);
+  --shadow-lilac-glow: 0 0 0 3px rgba(192, 132, 252, 0.25);
+  --shadow-orange-glow: 0 0 20px -4px rgba(249, 115, 22, 0.35);
+}

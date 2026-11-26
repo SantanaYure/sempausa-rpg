@@ -1,0 +1,34 @@
+[project]
+name = "sempausa-rpg-backend"
+version = "0.1.0"
+description = "sempausa-rpg (V1 MVP) — Assistente de regras de RPG de mesa com RAG híbrido e grounding estrito."
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai>=1.0.0",
+    "pymupdf>=1.25.0",
+    "pdfplumber>=0.11.0",
+    "python-dotenv>=1.0.1",
+    "numpy>=1.26.0",
+    "python-docx>=1.1.2",
+    "beautifulsoup4>=4.12.3",
+    "requests>=2.32.0",
+]
+
+[project.optional-dependencies]
+api = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",
+    "psycopg[binary]>=3.2.0",
+    "pgvector>=0.3.6",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.7.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

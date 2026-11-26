@@ -1,0 +1,102 @@
+@layer base {
+  html {
+    color-scheme: dark;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink-primary);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-lilac-400);
+    outline-offset: 2px;
+  }
+
+  /* Scrollbar escura sutil */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-lilac-500);
+  }
+}
+
+.app-shell {
+  background:
+    radial-gradient(ellipse 62rem 32rem at 15% -10rem, color-mix(in srgb, var(--color-lilac-400) 15%, transparent), transparent),
+    radial-gradient(ellipse 38rem 28rem at 96% -13rem, color-mix(in srgb, var(--color-orange-300) 9%, transparent), transparent),
+    var(--color-canvas);
+}
+
+.glass-surface {
+  background-color: var(--color-glass-solid);
+  background-image: linear-gradient(145deg, var(--color-glass-sheen), transparent 58%);
+  border: 1px solid var(--color-glass-edge);
+  box-shadow: inset 0 1px 0 var(--color-glass-reflection), 0 6px 22px color-mix(in srgb, var(--color-canvas) 24%, transparent);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-surface {
+    background-color: var(--color-glass-tint);
+    -webkit-backdrop-filter: blur(20px) saturate(1.25);
+    backdrop-filter: blur(20px) saturate(1.25);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-surface {
+    background-color: var(--color-glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@keyframes stream-caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.stream-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 3px;
+  vertical-align: text-bottom;
+  background-color: var(--color-orange-400);
+  animation: stream-caret 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stream-caret {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
