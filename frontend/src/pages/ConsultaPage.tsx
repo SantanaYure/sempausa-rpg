@@ -102,7 +102,9 @@ export function ConsultaPage() {
     if (!selectedDocIds) return null;
     const readyIds = new Set(readyDocuments.map((d) => d.id));
     const filtered = selectedDocIds.filter((id) => readyIds.has(id));
-    return filtered.length > 0 ? filtered : null;
+    return filtered.length > 0 && filtered.length < readyDocuments.length
+      ? filtered
+      : null;
   }, [selectedDocIds, readyDocuments]);
 
   useEffect(() => {
@@ -181,16 +183,36 @@ export function ConsultaPage() {
     }
   };
 
-  const handleToggleBookFilter = (docId: string) => {
+  const handleRemoveBookFilter = (docId: string) => {
     setSelectedDocIds((prev) => {
-      if (!prev) return [docId];
-      if (prev.includes(docId)) {
-        const next = prev.filter((id) => id !== docId);
-        return next.length > 0 ? next : null;
-      }
-      return [...prev, docId];
+      if (!prev) return null;
+      const readyIds = new Set(readyDocuments.map((doc) => doc.id));
+      const next = prev.filter((id) => id !== docId && readyIds.has(id));
+      return next.length > 0 ? next : null;
     });
   };
+
+  const handleBookFilterChange = (value: string) => {
+    if (value === "__all_books__") {
+      setSelectedDocIds(null);
+      return;
+    }
+    if (!value) return;
+
+    setSelectedDocIds((prev) => {
+      if (prev === null) return [value];
+      const readyIds = new Set(readyDocuments.map((doc) => doc.id));
+      const next = prev.filter((id) => readyIds.has(id));
+      if (!next.includes(value)) next.push(value);
+      return next.length >= readyDocuments.length ? null : next;
+    });
+  };
+
+  const selectedReadyDocuments = useMemo(() => {
+    if (!validSelectedDocIds) return [];
+    const selectedIds = new Set(validSelectedDocIds);
+    return readyDocuments.filter((doc) => selectedIds.has(doc.id));
+  }, [readyDocuments, validSelectedDocIds]);
 
   const handleCopyAnswer = async () => {
     if (!answer.markdown) return;
@@ -499,51 +521,79 @@ export function ConsultaPage() {
             </form>
 
             {/* Filtro de Livros */}
-            {readyDocuments.length >= 2 ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-[var(--font-mono)] text-xs text-ink-muted">
-                  Livros:
-                </span>
-                <button
-                  type="button"
-                  aria-pressed={validSelectedDocIds === null}
-                  onClick={() => setSelectedDocIds(null)}
-                  className={`min-h-11 rounded-full px-3 text-xs font-medium transition-colors ${
-                    validSelectedDocIds === null
-                      ? "bg-lilac-400/15 text-lilac-200"
-                      : "bg-ink-primary/5 text-ink-secondary hover:bg-ink-primary/10"
-                  }`}
+            <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="flex min-w-0 items-center gap-3">
+                <label
+                  htmlFor="document-filter-select"
+                  className="shrink-0 font-[var(--font-mono)] text-xs text-ink-muted"
                 >
-                  Todos ({readyDocuments.length})
-                </button>
-                {readyDocuments.map((doc) => {
-                  const selected = validSelectedDocIds?.includes(doc.id) ?? false;
-                  return (
-                    <button
+                  Livros:
+                </label>
+                <div className="relative min-w-0 flex-1 sm:flex-none">
+                  <select
+                    id="document-filter-select"
+                    value={validSelectedDocIds === null ? "__all_books__" : ""}
+                    onChange={(event) =>
+                      handleBookFilterChange(event.currentTarget.value)
+                    }
+                    className="h-11 w-full appearance-none rounded-xl border border-border-subtle bg-surface-2 px-3 pr-10 text-sm text-ink-primary transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lilac-400 sm:w-80"
+                  >
+                    {validSelectedDocIds === null ? (
+                      <option value="__all_books__">
+                        Todos os livros ({readyDocuments.length})
+                      </option>
+                    ) : (
+                      <option value="" disabled>
+                        Adicionar outro livro...
+                      </option>
+                    )}
+                    {validSelectedDocIds !== null && (
+                      <option value="__all_books__">
+                        Todos os livros ({readyDocuments.length})
+                      </option>
+                    )}
+                    {readyDocuments
+                      .filter(
+                        (doc) => !validSelectedDocIds?.includes(doc.id),
+                      )
+                      .map((doc) => (
+                        <option key={doc.id} value={doc.id}>
+                          {doc.file_name}
+                        </option>
+                      ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+                </div>
+              </div>
+
+              {selectedReadyDocuments.length > 0 && (
+                <div
+                  role="group"
+                  aria-label="Livros selecionados para a busca"
+                  className="flex min-w-0 flex-wrap gap-2 sm:flex-1 sm:pl-1"
+                >
+                  {selectedReadyDocuments.map((doc) => (
+                    <span
                       key={doc.id}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => handleToggleBookFilter(doc.id)}
-                      className={`min-h-11 max-w-[220px] truncate rounded-full px-3 text-xs font-medium transition-colors ${
-                        selected
-                          ? "bg-lilac-400/15 text-lilac-200"
-                          : "bg-ink-primary/5 text-ink-secondary hover:bg-ink-primary/10"
-                      }`}
+                      title={doc.file_name}
+                      className="inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full bg-lilac-400/10 py-1 pl-3 pr-1 text-xs text-lilac-200"
                     >
-                      {doc.file_name}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="flex min-w-0 items-center gap-2 text-xs text-ink-muted">
-                <BookOpen className="h-3.5 w-3.5 text-lilac-400" />
-                Livro
-                <span className="truncate text-ink-secondary">
-                  {readyDocuments[0].file_name}
-                </span>
-              </div>
-            )}
+                      <span className="max-w-[220px] truncate">
+                        {doc.file_name}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Remover ${doc.file_name} do filtro`}
+                        onClick={() => handleRemoveBookFilter(doc.id)}
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-lilac-200 transition-colors hover:bg-lilac-400/15 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lilac-400"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
           </>
         )}
 
