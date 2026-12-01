@@ -18,8 +18,7 @@ export function AppHeader() {
               <Dices className="h-4 w-4" />
             </span>
             <span className="font-[var(--font-display)] text-base font-bold tracking-tight">
-              <span className="text-ink-primary">sempausa</span>
-              <span className="text-orange-500">-rpg</span>
+              <span className="text-ink-primary">sempausa-rpg</span>
             </span>
           </Link>
 
@@ -66,7 +65,7 @@ export function AppHeader() {
             {processingCount > 0 ? (
               <Badge variant="lilac">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Indexando {processingCount}...
+                Preparando {processingCount} {processingCount === 1 ? "livro" : "livros"}...
               </Badge>
             ) : readyDocuments.length > 0 ? (
               <Badge variant="ready">

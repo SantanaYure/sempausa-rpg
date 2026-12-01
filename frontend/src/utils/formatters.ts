@@ -26,15 +26,23 @@ export function formatRelativeTime(isoDate: string): string {
 
 export function formatElapsedDuration(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
-  if (safe < 60) return `${safe}s`;
+  if (safe < 60) return `${safe} ${safe === 1 ? "segundo" : "segundos"}`;
   const minutes = Math.floor(safe / 60);
   const seconds = safe % 60;
   if (minutes < 60) {
-    return seconds > 0 ? `${minutes}m ${seconds}s` : `${minutes}m`;
+    const minuteLabel = minutes === 1 ? "minuto" : "minutos";
+    const secondLabel = seconds === 1 ? "segundo" : "segundos";
+    return seconds > 0
+      ? `${minutes} ${minuteLabel} e ${seconds} ${secondLabel}`
+      : `${minutes} ${minuteLabel}`;
   }
   const hours = Math.floor(minutes / 60);
   const remMinutes = minutes % 60;
-  return remMinutes > 0 ? `${hours}h ${remMinutes}m` : `${hours}h`;
+  const hourLabel = hours === 1 ? "hora" : "horas";
+  const minuteLabel = remMinutes === 1 ? "minuto" : "minutos";
+  return remMinutes > 0
+    ? `${hours} ${hourLabel} e ${remMinutes} ${minuteLabel}`
+    : `${hours} ${hourLabel}`;
 }
 
 interface StageMeta {
@@ -43,11 +51,46 @@ interface StageMeta {
 }
 
 export const PROCESSING_STAGE_META: Record<ProcessingStage, StageMeta> = {
-  queued: { label: "Na fila para processamento...", progress: 10 },
-  validating: { label: "Verificando texto selecionável...", progress: 25 },
-  extracting: { label: "Extraindo páginas, colunas e tabelas...", progress: 50 },
-  chunking: { label: "Organizando seções e regras...", progress: 75 },
-  embedding: { label: "Indexando busca híbrida...", progress: 90 },
+  queued: { label: "Seu livro está aguardando para ser preparado...", progress: 10 },
+  validating: { label: "Conferindo se o arquivo pode ser lido...", progress: 25 },
+  extracting: { label: "Lendo o conteúdo, as páginas e as tabelas...", progress: 50 },
+  chunking: { label: "Organizando o conteúdo do livro...", progress: 75 },
+  embedding: { label: "Deixando seu livro pronto para consulta...", progress: 90 },
   completed: { label: "Pronto para consulta", progress: 100 },
-  failed: { label: "Falha no processamento", progress: 100 },
+  failed: { label: "Não foi possível preparar o livro", progress: 100 },
 };
+
+export function formatProcessingMessage(
+  stage: ProcessingStage,
+  detail?: string | null,
+): string {
+  const normalizedDetail = detail?.toLowerCase() ?? "";
+  const isRateLimited =
+    normalizedDetail.includes("limite temporário") ||
+    normalizedDetail.includes("temporariamente ocupado");
+
+  if (isRateLimited) {
+    const waitSeconds = detail?.match(/aguardando\s+(\d+)\s*s/i)?.[1];
+    return waitSeconds
+      ? `O sistema está ocupado. Vamos tentar novamente em cerca de ${waitSeconds} segundos.`
+      : "O sistema está ocupado. Vamos tentar novamente automaticamente.";
+  }
+
+  return PROCESSING_STAGE_META[stage].label;
+}
+
+export function formatDocumentError(errorCode: string | null): string {
+  if (errorCode === "SCANNED_PDF") {
+    return "Não foi possível ler o texto deste PDF. Envie um PDF pesquisável ou outro formato aceito.";
+  }
+
+  if (errorCode === "UNSUPPORTED_FILE_TYPE") {
+    return "Este formato de arquivo não é aceito. Envie PDF, DOCX, HTML, MD ou TXT.";
+  }
+
+  if (errorCode === "EMPTY_PDF" || errorCode === "EMPTY_DOCUMENT") {
+    return "Não foi possível ler o conteúdo deste arquivo. Confira o arquivo e tente novamente.";
+  }
+
+  return "Não foi possível preparar este livro para consulta.";
+}

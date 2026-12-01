@@ -438,11 +438,10 @@ export function ConsultaPage() {
               <>
                 <Loader2 className="h-8 w-8 animate-spin text-lilac-400" />
                 <h1 className="mt-4 text-lg font-bold text-ink-primary">
-                  Seus livros estão sendo indexados...
+                  Seus livros estão sendo preparados para consulta...
                 </h1>
                 <p className="mt-1 max-w-md text-sm text-ink-secondary">
-                  A consulta será liberada automaticamente assim que o primeiro
-                  livro concluir a indexação.
+                  A consulta será liberada assim que o primeiro livro estiver pronto.
                 </p>
               </>
             ) : (
@@ -635,7 +634,7 @@ export function ConsultaPage() {
                 <div className="py-2">
                   <div className="flex items-center gap-2.5 text-sm text-lilac-300">
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Buscando trechos nos seus livros...
+                    Procurando a resposta nos seus livros...
                   </div>
                   <div className="mt-4 space-y-2">
                     <div className="h-3 w-3/4 animate-pulse rounded bg-surface-3" />

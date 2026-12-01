@@ -17,7 +17,9 @@ import type { DocumentItem } from "@/types/api";
 import { ACCEPTED_FILE_INPUT_ATTR } from "@/utils/fileValidation";
 import {
   formatElapsedDuration,
+  formatDocumentError,
   formatFileSize,
+  formatProcessingMessage,
   PROCESSING_STAGE_META,
 } from "@/utils/formatters";
 
@@ -81,6 +83,7 @@ export function LibraryPage() {
     const progressInfo = progressMap[doc.id];
     const progressPercent = progressInfo?.progressPercent ?? stageMeta.progress;
     const stageDetail = progressInfo?.stageDetail ?? stageMeta.label;
+    const userFacingStageDetail = formatProcessingMessage(stage, stageDetail);
     const lastActivityIso = progressInfo?.lastActivityAt ?? doc.updated_at;
     const elapsedSeconds = Math.max(
       0,
@@ -90,7 +93,10 @@ export function LibraryPage() {
       0,
       Math.floor((nowMs - new Date(lastActivityIso).getTime()) / 1000),
     );
-    const isRateLimited = stageDetail.toLowerCase().includes("limite temporário");
+    const normalizedStageDetail = stageDetail.toLowerCase();
+    const isRateLimited =
+      normalizedStageDetail.includes("limite temporário") ||
+      normalizedStageDetail.includes("temporariamente ocupado");
     const isPossiblyStalled = idleSeconds >= 60 && !isRateLimited;
     const isLargeOrLong =
       elapsedSeconds >= 15 ||
@@ -132,7 +138,7 @@ export function LibraryPage() {
                 {(doc.status === "pending" || doc.status === "processing") && (
                   <Badge variant="lilac">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Processando
+                    Preparando
                   </Badge>
                 )}
 
@@ -147,7 +153,6 @@ export function LibraryPage() {
               <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-muted">
                 <span>{formatFileSize(doc.file_size_bytes)}</span>
                 {doc.page_count !== null && <span>{doc.page_count} páginas</span>}
-                {doc.chunk_count > 0 && <span>{doc.chunk_count} trechos</span>}
               </p>
 
               {(doc.status === "pending" || doc.status === "processing") && (
@@ -160,7 +165,7 @@ export function LibraryPage() {
                           : "text-lilac-300"
                       }`}
                     >
-                      {stageDetail}
+                      {userFacingStageDetail}
                     </span>
                     <span className="shrink-0 font-[var(--font-mono)] text-ink-muted">
                       {progressPercent}%
@@ -181,7 +186,7 @@ export function LibraryPage() {
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-muted">
                     <span className="inline-flex items-center gap-1 font-[var(--font-mono)]">
                       <Clock className="h-3 w-3 text-ink-muted" />
-                      {formatElapsedDuration(elapsedSeconds)}
+                      <span>Tempo decorrido: {formatElapsedDuration(elapsedSeconds)}</span>
                     </span>
 
                     <span className="inline-flex items-center gap-1.5">
@@ -195,20 +200,19 @@ export function LibraryPage() {
                         }`}
                       />
                       {idleSeconds < 8
-                        ? "Ativo agora"
-                        : `Última atividade há ${formatElapsedDuration(idleSeconds)}`}
+                        ? "Atualizado agora"
+                        : `Atualizado há ${formatElapsedDuration(idleSeconds)}`}
                     </span>
                   </div>
 
                   {isPossiblyStalled ? (
                     <p className="mt-2 rounded-[var(--radius-sm)] bg-orange-500/5 px-2.5 py-1.5 text-[11px] leading-relaxed text-orange-300">
-                      Esta etapa está demorando mais que o normal (sem atualização há{" "}
-                      {formatElapsedDuration(idleSeconds)}). Arquivos muito grandes podem
-                      pausar brevemente; se continuar parado, você pode remover e reenviar.
+                      Ainda estamos preparando seu livro. Arquivos grandes podem levar alguns
+                      minutos; não é preciso enviá-lo outra vez.
                     </p>
                   ) : isRateLimited ? (
                     <p className="mt-2 rounded-[var(--radius-sm)] bg-orange-500/5 px-2.5 py-1.5 text-[11px] leading-relaxed text-orange-300">
-                      A indexação será retomada automaticamente após a pausa da API.
+                      Vamos tentar novamente automaticamente. Não é preciso enviar o livro outra vez.
                     </p>
                   ) : isLargeOrLong ? (
                     <p className="mt-1.5 text-[11px] leading-relaxed text-ink-secondary">
@@ -220,8 +224,7 @@ export function LibraryPage() {
 
               {doc.status === "error" && (
                 <p className="mt-2 rounded-[var(--radius-sm)] bg-error-bg px-3 py-2 text-xs leading-relaxed text-error">
-                  {doc.error_message ||
-                    "Não foi possível processar este documento. Tente enviar outro arquivo."}
+                  {formatDocumentError(doc.error_code)}
                 </p>
               )}
             </div>
@@ -290,7 +293,7 @@ export function LibraryPage() {
           </Button>
           {readyDocuments.length === 0 && (
             <span className="text-center text-xs text-ink-muted sm:text-right">
-              Disponível após a indexação do primeiro livro
+              Disponível quando seu primeiro livro estiver pronto para consulta
             </span>
           )}
         </div>
@@ -301,11 +304,7 @@ export function LibraryPage() {
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-orange-400" />
             <p className="text-ink-primary">
-              API indisponível no momento. Inicie o backend FastAPI em{" "}
-              <code className="font-[var(--font-mono)] text-xs text-orange-300">
-                http://127.0.0.1:8001
-              </code>{" "}
-              para enviar e indexar livros.
+              Não foi possível conectar ao serviço. Tente novamente em instantes.
             </p>
           </div>
           <Button
@@ -314,7 +313,7 @@ export function LibraryPage() {
             onClick={() => void refreshDocuments()}
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Reconectar
+            Tentar novamente
           </Button>
         </div>
       )}
@@ -387,7 +386,7 @@ export function LibraryPage() {
         </section>
       ) : (
         <p className="text-center text-sm text-ink-muted">
-          Após a indexação, você poderá consultar as regras e conferir a página de cada resposta.
+          Quando seu livro estiver pronto, você poderá consultar as regras e conferir a página de cada resposta.
         </p>
       )}
     </div>

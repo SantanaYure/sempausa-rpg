@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { describe, it, beforeEach } from "node:test";
 import { parseRagSections } from "../src/utils/parseRagSections.ts";
 import { validateUploadFile, MAX_FILE_SIZE_BYTES } from "../src/utils/fileValidation.ts";
-import { formatElapsedDuration, formatFileSize } from "../src/utils/formatters.ts";
+import {
+  formatDocumentError,
+  formatElapsedDuration,
+  formatFileSize,
+  formatProcessingMessage,
+} from "../src/utils/formatters.ts";
 import {
   loadQueryHistory,
   saveQueryHistory,
@@ -59,8 +64,16 @@ describe("formatters", () => {
     assert.equal(formatFileSize(512), "512 B");
     assert.equal(formatFileSize(2048), "2.0 KB");
     assert.equal(formatFileSize(2 * 1024 * 1024), "2.0 MB");
-    assert.equal(formatElapsedDuration(45), "45s");
-    assert.equal(formatElapsedDuration(125), "2m 5s");
+    assert.equal(formatElapsedDuration(45), "45 segundos");
+    assert.equal(formatElapsedDuration(125), "2 minutos e 5 segundos");
+  });
+
+  it("formata mensagens amigáveis de processamento e erro", () => {
+    assert.match(
+      formatProcessingMessage("embedding", "Limite temporário atingido. Aguardando 12s"),
+      /12 segundos/,
+    );
+    assert.match(formatDocumentError("SCANNED_PDF"), /PDF pesquisável/i);
   });
 });
 
