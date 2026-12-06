@@ -1,5 +1,23 @@
 # SemPausa RPG
 
+## A proposta
+
+**Qual é o problema?** Durante uma sessão de RPG, procurar uma regra nos livros pode interromper o jogo e tomar tempo, especialmente quando não está claro em qual livro ou página ela aparece.
+
+**Para quem?** Mestres e jogadores de RPG de mesa que precisam consultar rapidamente as regras dos livros usados pela própria mesa.
+
+**Qual é a solução, em uma frase?** O SemPausa RPG permite perguntar sobre regras em linguagem natural e recebe uma resposta baseada nos livros da mesa, acompanhada de uma fonte clicável e da página correspondente.
+
+**O que a primeira versão vai fazer?**
+
+- Permitir que o mestre crie uma mesa e convide jogadores por um link.
+- Receber livros em PDF, DOC ou DOCX e mostrar o andamento da preparação dos arquivos.
+- Organizar os livros em uma biblioteca compartilhada pela mesa.
+- Responder perguntas com base nos livros enviados e indicar arquivo e página; quando não houver evidência suficiente, informar que a regra não foi encontrada.
+- Manter um histórico privado das consultas de cada participante.
+
+**Como vou usar a IA?** Durante o desenvolvimento, vou usar IA para planejar etapas, esclarecer dúvidas, apoiar a geração e revisão de código, investigar erros e ajudar na criação e análise de testes. No produto, o Gemini vai elaborar respostas somente a partir dos trechos recuperados dos livros; o sistema valida as evidências e monta as citações para evitar páginas inventadas.
+
 MVP de consulta rápida a regras de RPG de mesa, com fontes em página, biblioteca compartilhada por mesa e histórico individual.
 
 ## Estrutura
