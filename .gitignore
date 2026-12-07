@@ -13,6 +13,7 @@ build/
 
 # Local cache / validation artifacts
 .rag_cache/
+output/
 *.sqlite3
 *.db
 
